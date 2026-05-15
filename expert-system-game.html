@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ORACLE — Expert System</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet" />
+<style>
+  /* ===== CSS VARIABLES & RESET ===== */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:        #080b10;
+    --surface:   #0d1117;
+    --surface2:  #161c26;
+    --border:    rgba(255,255,255,0.07);
+    --border-hi: rgba(99,210,255,0.35);
+    --accent:    #63d2ff;
+    --accent2:   #ff6b9d;
+    --accent3:   #a8ff78;
+    --text:      #e8edf3;
+    --muted:     #6b7a8d;
+    --glow:      0 0 30px rgba(99,210,255,0.15);
+    --radius:    16px;
+    --radius-sm: 10px;
+    --font-head: 'Syne', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+  }
+
+  html { font-size: 16px; scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-mono);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow-x: hidden;
+  }
+
+  /* ===== ANIMATED BACKGROUND GRID ===== */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(99,210,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(99,210,255,0.03) 1px, transparent 1px);
+    background-size: 48px 48px;
+    pointer-events: none;
+    z-index: 0;
+  }
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(99,210,255,0.06) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ===== LAYOUT ===== */
+  #app {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 680px;
+    padding: 24px 20px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* ===== SCREENS ===== */
+  .screen {
+    width: 100%;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 28px;
+    animation: fadeUp 0.45s cubic-bezier(.22,1,.36,1) both;
+  }
+  .screen.active { display: flex; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(28px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ===== LOGO / WORDMARK ===== */
+  .logo {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+  .logo-icon {
+    width: 72px; height: 72px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #63d2ff 0%, #1a4a6e 60%, #0d1117 100%);
+    box-shadow: 0 0 0 1px rgba(99,210,255,0.3), 0 0 40px rgba(99,210,255,0.2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 32px;
+    animation: pulse 3s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%,100% { box-shadow: 0 0 0 1px rgba(99,210,255,0.3), 0 0 40px rgba(99,210,255,0.2); }
+    50%      { box-shadow: 0 0 0 1px rgba(99,210,255,0.5), 0 0 60px rgba(99,210,255,0.35); }
+  }
+  .logo-name {
+    font-family: var(--font-head);
+    font-size: 3rem;
+    font-weight: 800;
+    letter-spacing: 0.15em;
+    color: var(--text);
+    background: linear-gradient(135deg, #e8edf3 30%, var(--accent));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .logo-sub {
+    font-size: 0.72rem;
+    color: var(--muted);
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+  }
+
+  /* ===== CARDS ===== */
+  .card {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 32px;
+    box-shadow: var(--glow), 0 4px 24px rgba(0,0,0,0.4);
+    transition: border-color 0.3s, box-shadow 0.3s;
+  }
+  .card:hover { border-color: var(--border-hi); }
+
+  .card-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 10px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .card-label::before {
+    content: '';
+    display: inline-block;
+    width: 18px; height: 1px;
+    background: var(--accent);
+  }
+
+  /* ===== WELCOME SCREEN ===== */
+  .welcome-heading {
+    font-family: var(--font-head);
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--text);
+  }
+  .welcome-heading span { color: var(--accent); }
+  .welcome-body {
+    font-size: 0.82rem;
+    color: var(--muted);
+    line-height: 1.7;
+    margin-top: 10px;
+  }
+
+  .category-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
+    width: 100%;
+  }
+  .category-pill {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 14px 10px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+  .category-pill .emoji { display: block; font-size: 1.6rem; margin-bottom: 6px; }
+  .category-pill:hover, .category-pill.selected {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(99,210,255,0.07);
+    box-shadow: 0 0 20px rgba(99,210,255,0.1);
+  }
+
+  /* ===== HOW-IT-WORKS ===== */
+  .steps { display: flex; flex-direction: column; gap: 12px; }
+  .step {
+    display: flex; align-items: flex-start; gap: 14px;
+    padding: 14px 16px;
+    background: var(--surface2);
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    font-size: 0.78rem;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+  .step-num {
+    min-width: 26px; height: 26px;
+    border-radius: 50%;
+    background: rgba(99,210,255,0.1);
+    color: var(--accent);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.7rem; font-weight: 600;
+    border: 1px solid rgba(99,210,255,0.25);
+  }
+
+  /* ===== BUTTONS ===== */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 14px 32px;
+    border-radius: var(--radius-sm);
+    font-family: var(--font-head);
+    font-size: 0.9rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s ease;
+    text-transform: uppercase;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: #080b10;
+    box-shadow: 0 4px 20px rgba(99,210,255,0.3);
+    width: 100%;
+  }
+  .btn-primary:hover {
+    background: #8ae3ff;
+    box-shadow: 0 4px 32px rgba(99,210,255,0.5);
+    transform: translateY(-1px);
+  }
+  .btn-primary:active { transform: translateY(0); }
+
+  .answer-row {
+    display: flex;
+    gap: 12px;
+    width: 100%;
+    flex-wrap: wrap;
+  }
+  .btn-answer {
+    flex: 1; min-width: 100px;
+    padding: 18px 12px;
+    border-radius: var(--radius-sm);
+    font-family: var(--font-head);
+    font-size: 0.95rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    border: 1px solid;
+    background: transparent;
+    transition: all 0.2s ease;
+    text-transform: uppercase;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .btn-yes   { border-color: var(--accent3); color: var(--accent3); }
+  .btn-no    { border-color: var(--accent2); color: var(--accent2); }
+  .btn-unsure { border-color: var(--muted); color: var(--muted); }
+  .btn-yes:hover   { background: rgba(168,255,120,0.1); box-shadow: 0 0 20px rgba(168,255,120,0.2); transform: translateY(-2px); }
+  .btn-no:hover    { background: rgba(255,107,157,0.1); box-shadow: 0 0 20px rgba(255,107,157,0.2); transform: translateY(-2px); }
+  .btn-unsure:hover { background: rgba(107,122,141,0.15); transform: translateY(-2px); }
+  .btn-answer:active { transform: translateY(0); }
+
+  .btn-ghost {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    width: 100%;
+    padding: 12px;
+    border-radius: var(--radius-sm);
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: var(--font-mono);
+    letter-spacing: 0.05em;
+  }
+  .btn-ghost:hover { border-color: var(--border-hi); color: var(--text); }
+
+  /* ===== PROGRESS BAR ===== */
+  .progress-wrap {
+    width: 100%;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .progress-track {
+    flex: 1; height: 3px;
+    background: var(--surface2);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 99px;
+    transition: width 0.5s cubic-bezier(.22,1,.36,1);
+  }
+  .progress-label {
+    font-size: 0.65rem;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    white-space: nowrap;
+  }
+
+  /* ===== QUESTION TEXT ===== */
+  .question-text {
+    font-family: var(--font-head);
+    font-size: 1.35rem;
+    font-weight: 700;
+    line-height: 1.4;
+    color: var(--text);
+  }
+  .question-counter {
+    font-size: 0.7rem;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    margin-top: 6px;
+  }
+
+  /* ===== AI THINKING ANIMATION ===== */
+  .thinking {
+    display: flex; align-items: center; gap: 6px;
+    color: var(--accent); font-size: 0.75rem;
+  }
+  .dot { width: 5px; height: 5px; background: var(--accent); border-radius: 50%;
+    animation: blink 1.2s ease-in-out infinite; }
+  .dot:nth-child(2) { animation-delay: 0.2s; }
+  .dot:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes blink { 0%,80%,100%{opacity:.2} 40%{opacity:1} }
+
+  /* ===== RESULT SCREEN ===== */
+  .result-icon {
+    width: 90px; height: 90px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 3rem; margin: 0 auto 16px;
+    box-shadow: 0 0 0 1px rgba(99,210,255,0.3), 0 0 50px rgba(99,210,255,0.2);
+    background: radial-gradient(circle at 35% 35%, rgba(99,210,255,0.2), transparent 70%);
+    animation: popIn 0.5s cubic-bezier(.175,.885,.32,1.275) both;
+  }
+  @keyframes popIn { from{transform:scale(0.4);opacity:0} to{transform:scale(1);opacity:1} }
+
+  .result-guess {
+    font-family: var(--font-head);
+    font-size: 2rem;
+    font-weight: 800;
+    color: var(--accent);
+    text-align: center;
+  }
+  .result-label {
+    font-size: 0.7rem;
+    color: var(--muted);
+    text-align: center;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .result-confidence {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    margin-top: 8px;
+    font-size: 0.75rem; color: var(--muted);
+  }
+  .conf-bar { width: 80px; height: 4px; background: var(--surface2); border-radius: 99px; overflow: hidden; }
+  .conf-fill { height: 100%; background: linear-gradient(90deg, var(--accent3), var(--accent)); border-radius: 99px; }
+
+  .btn-correct { width: 100%; padding: 14px; background: rgba(168,255,120,0.08); border: 1px solid var(--accent3);
+    color: var(--accent3); border-radius: var(--radius-sm); cursor: pointer;
+    font-family: var(--font-head); font-size: 0.85rem; font-weight: 700; letter-spacing: 0.08em;
+    transition: all 0.2s; }
+  .btn-correct:hover { background: rgba(168,255,120,0.15); }
+  .btn-wrong { width: 100%; padding: 14px; background: rgba(255,107,157,0.08); border: 1px solid var(--accent2);
+    color: var(--accent2); border-radius: var(--radius-sm); cursor: pointer;
+    font-family: var(--font-head); font-size: 0.85rem; font-weight: 700; letter-spacing: 0.08em;
+    transition: all 0.2s; margin-top: 8px; }
+  .btn-wrong:hover { background: rgba(255,107,157,0.15); }
+
+  /* ===== LEARN SCREEN ===== */
+  .learn-header {
+    font-family: var(--font-head); font-size: 1.4rem; font-weight: 800; color: var(--text);
+  }
+  .learn-header span { color: var(--accent2); }
+  .learn-sub { font-size: 0.8rem; color: var(--muted); line-height: 1.6; margin-top: 8px; }
+
+  .input-group { display: flex; flex-direction: column; gap: 8px; width: 100%; margin-top: 4px; }
+  .input-label { font-size: 0.68rem; color: var(--accent); letter-spacing: 0.2em; text-transform: uppercase; }
+  .text-input {
+    width: 100%; padding: 14px 16px;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); color: var(--text);
+    font-family: var(--font-mono); font-size: 0.85rem;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    outline: none;
+  }
+  .text-input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(99,210,255,0.1); }
+  .text-input::placeholder { color: var(--muted); }
+
+  .hint-text {
+    font-size: 0.72rem; color: var(--muted); line-height: 1.6;
+    background: rgba(99,210,255,0.04); border: 1px solid rgba(99,210,255,0.1);
+    border-radius: var(--radius-sm); padding: 12px 14px;
+  }
+  .hint-text strong { color: var(--accent); }
+
+  /* ===== STATS ROW ===== */
+  .stats-row {
+    display: flex; gap: 12px; width: 100%; flex-wrap: wrap;
+  }
+  .stat-box {
+    flex: 1; min-width: 80px;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 14px 16px;
+    text-align: center;
+  }
+  .stat-val { font-family: var(--font-head); font-size: 1.6rem; font-weight: 800; color: var(--accent); }
+  .stat-key { font-size: 0.65rem; color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; margin-top: 2px; }
+
+  /* ===== FOOTER ===== */
+  .footer {
+    font-size: 0.65rem; color: var(--muted); text-align: center;
+    letter-spacing: 0.1em; margin-top: 8px;
+  }
+
+  /* ===== TOAST ===== */
+  #toast {
+    position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%) translateY(80px);
+    background: var(--surface); border: 1px solid var(--border-hi); border-radius: 99px;
+    padding: 10px 20px; font-size: 0.78rem; color: var(--accent);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+    transition: transform 0.4s cubic-bezier(.22,1,.36,1);
+    z-index: 9999; white-space: nowrap;
+  }
+  #toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* ===== DIVIDER ===== */
+  .divider { width: 100%; height: 1px; background: var(--border); }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 480px) {
+    .logo-name { font-size: 2.2rem; }
+    .question-text { font-size: 1.1rem; }
+    .result-guess { font-size: 1.5rem; }
+    .category-grid { grid-template-columns: 1fr 1fr; }
+    .card { padding: 22px 18px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="app">
+
+  <!-- ═══════════════ WELCOME SCREEN ═══════════════ -->
+  <div id="screen-welcome" class="screen active">
+
+    <div class="logo">
+      <div class="logo-icon">🔮</div>
+      <div class="logo-name">ORACLE</div>
+      <div class="logo-sub">Expert System · AI Inference Engine</div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Mission Briefing</div>
+      <div class="welcome-heading">Think of something.<br><span>I'll figure it out.</span></div>
+      <div class="welcome-body">
+        ORACLE uses a <strong style="color:var(--text)">Binary Decision Tree</strong> — an expert system 
+        that narrows down possibilities through yes/no questions, just like a doctor's diagnostic chart 
+        or a Socratic dialogue encoded in logic.
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Choose Category</div>
+      <div class="category-grid" id="categoryGrid">
+        <div class="category-pill selected" data-cat="pl">
+          <span class="emoji">💻</span>Programming Languages
+        </div>
+        <div class="category-pill" data-cat="scientists">
+          <span class="emoji">🔬</span>Famous Scientists
+        </div>
+        <div class="category-pill" data-cat="gadgets">
+          <span class="emoji">📱</span>Tech Gadgets
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">How it works</div>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div>Think of something from the chosen category and keep it secret.</div>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <div>Answer <strong style="color:var(--text)">Yes / No / Not Sure</strong> to each question honestly.</div>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div>If ORACLE guesses wrong, <strong style="color:var(--accent)">teach it</strong> — it updates its knowledge base in real time.</div>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn btn-primary" id="btnStart">⚡ &nbsp;Start the Game</button>
+    <div class="footer">Intelligent Systems · Expert System Demo · v2.0</div>
+  </div>
+
+  <!-- ═══════════════ QUESTION SCREEN ═══════════════ -->
+  <div id="screen-question" class="screen">
+
+    <div class="logo" style="flex-direction:row;gap:14px;">
+      <div class="logo-icon" style="width:44px;height:44px;font-size:20px;">🔮</div>
+      <div>
+        <div class="logo-name" style="font-size:1.6rem;">ORACLE</div>
+        <div class="logo-sub" style="font-size:0.6rem;">Inference Engine Active</div>
+      </div>
+    </div>
+
+    <div style="width:100%">
+      <div class="progress-wrap">
+        <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:5%"></div></div>
+        <div class="progress-label" id="progressLabel">Q 1</div>
+      </div>
+    </div>
+
+    <div class="card" id="questionCard">
+      <div class="card-label">Question</div>
+      <div class="thinking" id="thinkingAnim">
+        <span>Analyzing</span>
+        <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+      </div>
+      <div class="question-text" id="questionText" style="display:none;margin-top:12px;"></div>
+      <div class="question-counter" id="questionCounter"></div>
+    </div>
+
+    <div class="answer-row">
+      <button class="btn-answer btn-yes"    id="btnYes">   ✓ &nbsp;Yes    </button>
+      <button class="btn-answer btn-no"     id="btnNo">    ✗ &nbsp;No     </button>
+      <button class="btn-answer btn-unsure" id="btnUnsure">? &nbsp;Not Sure</button>
+    </div>
+
+    <div class="stats-row" id="statsRow">
+      <div class="stat-box"><div class="stat-val" id="statQ">0</div><div class="stat-key">Questions</div></div>
+      <div class="stat-box"><div class="stat-val" id="statItems">—</div><div class="stat-key">Items Known</div></div>
+      <div class="stat-box"><div class="stat-val" id="statDepth">—</div><div class="stat-key">Tree Depth</div></div>
+    </div>
+
+    <button class="btn-ghost" id="btnRestartQ">↩ Restart</button>
+  </div>
+
+  <!-- ═══════════════ RESULT SCREEN ═══════════════ -->
+  <div id="screen-result" class="screen">
+
+    <div class="logo" style="flex-direction:row;gap:14px;">
+      <div class="logo-icon" style="width:44px;height:44px;font-size:20px;">🔮</div>
+      <div>
+        <div class="logo-name" style="font-size:1.6rem;">ORACLE</div>
+        <div class="logo-sub" style="font-size:0.6rem;">Result</div>
+      </div>
+    </div>
+
+    <div class="card" style="text-align:center;">
+      <div class="result-icon" id="resultIcon">🤖</div>
+      <div class="result-label">I think you're thinking of...</div>
+      <div class="result-guess" id="resultGuess">—</div>
+      <div class="result-confidence" id="resultConf">
+        <span>Confidence</span>
+        <div class="conf-bar"><div class="conf-fill" id="confFill" style="width:80%"></div></div>
+        <span id="confPct">80%</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Was I correct?</div>
+      <button class="btn-correct" id="btnCorrect">✓ &nbsp;Yes, that's it! Amazing!</button>
+      <button class="btn-wrong"   id="btnWrong">  ✗ &nbsp;No, you're wrong — teach you!</button>
+    </div>
+
+    <button class="btn-ghost" id="btnRestartR">↩ Play Again</button>
+  </div>
+
+  <!-- ═══════════════ LEARN SCREEN ═══════════════ -->
+  <div id="screen-learn" class="screen">
+
+    <div class="logo" style="flex-direction:row;gap:14px;">
+      <div class="logo-icon" style="width:44px;height:44px;font-size:20px;">🧠</div>
+      <div>
+        <div class="logo-name" style="font-size:1.6rem;">LEARNING</div>
+        <div class="logo-sub" style="font-size:0.6rem;">Knowledge Base Update</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="learn-header">Teach <span>ORACLE</span></div>
+      <div class="learn-sub">
+        Help me expand my knowledge base. Your answer will be inserted as a new node in the decision tree.
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Step 1 — What were you thinking of?</div>
+      <div class="input-group">
+        <div class="input-label">Your Item</div>
+        <input type="text" class="text-input" id="learnItem" placeholder="e.g. Rust, Ada Lovelace, Nintendo Switch…" />
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Step 2 — Distinguishing Question</div>
+      <div class="hint-text" id="learnHint">
+        What yes/no question would differentiate your item from 
+        <strong id="wrongGuessName">—</strong>?
+        <br><br>
+        <strong>Tip:</strong> The answer to this question must be <strong>YES</strong> for your item 
+        and <strong>NO</strong> for <strong id="wrongGuessName2">—</strong>.
+      </div>
+      <div class="input-group" style="margin-top:14px;">
+        <div class="input-label">Your Question</div>
+        <input type="text" class="text-input" id="learnQuestion" placeholder="e.g. Is it a statically typed language?" />
+      </div>
+    </div>
+
+    <button class="btn btn-primary" id="btnLearnSave">🧠 &nbsp;Update Knowledge Base</button>
+    <button class="btn-ghost" id="btnLearnSkip">Skip — just restart</button>
+  </div>
+
+  <!-- ═══════════════ WIN SCREEN ═══════════════ -->
+  <div id="screen-win" class="screen">
+    <div class="logo">
+      <div class="logo-icon" style="font-size:2.5rem;width:90px;height:90px;">🏆</div>
+      <div class="logo-name">Correct!</div>
+      <div class="logo-sub">ORACLE wins this round</div>
+    </div>
+
+    <div class="stats-row" id="winStats">
+      <div class="stat-box"><div class="stat-val" id="winQ">—</div><div class="stat-key">Questions</div></div>
+      <div class="stat-box"><div class="stat-val" id="winItems">—</div><div class="stat-key">Items Known</div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">What just happened?</div>
+      <div class="welcome-body" style="margin-top:0">
+        The <strong style="color:var(--text)">Inference Engine</strong> traversed the 
+        <strong style="color:var(--text)">Decision Tree</strong> from the <strong style="color:var(--accent)">Root Node</strong> 
+        downward, using your yes/no answers to eliminate branches — until only one leaf (answer) remained.
+        <br><br>
+        This is exactly how medical diagnosis systems, fault detectors, and classic AI expert systems work.
+      </div>
+    </div>
+
+    <button class="btn btn-primary" id="btnPlayAgain">⚡ &nbsp;Play Again</button>
+  </div>
+
+</div><!-- /app -->
+
+<div id="toast"></div>
+
+<!-- ================================================================
+  JAVASCRIPT — EXPERT SYSTEM ENGINE
+  ================================================================ -->
+<script>
+"use strict";
+
+/* ══════════════════════════════════════════════════════════════════
+   ██  KNOWLEDGE BASE  —  Binary Decision Tree Structure
+   ══════════════════════════════════════════════════════════════════
+
+   Each node is either:
+     BRANCH node: { q: "Question?", yes: <node>, no: <node> }
+     LEAF   node: { answer: "Item Name", emoji: "🔥" }
+
+   The ROOT NODE is the top of the tree — the first question asked.
+   The INFERENCE ENGINE starts at root and walks down based on answers.
+   A "Not Sure" answer goes down the 'yes' branch (optimistic path).
+
+   This tree is MUTABLE — the Learning Mode adds new branch nodes at
+   runtime, converting leaf nodes into branches (with a new question
+   and two leaves: the new item and the old guess).
+══════════════════════════════════════════════════════════════════ */
+
+const KNOWLEDGE_BASES = {
+
+  // ── PROGRAMMING LANGUAGES ──────────────────────────────────────
+  pl: {
+    name: "Programming Languages",
+    emoji: "💻",
+    // ROOT NODE → first question asked
+    tree: {
+      q: "Is it primarily used for web development?",
+      yes: {
+        q: "Is it a frontend / browser language?",
+        yes: {
+          q: "Is it the native scripting language of the browser?",
+          yes: { answer: "JavaScript", emoji: "🟨" },
+          no:  { answer: "TypeScript", emoji: "🔷" }
+        },
+        no: {
+          q: "Is it a dynamic / scripting language (not compiled)?",
+          yes: { answer: "PHP",  emoji: "🐘" },
+          no:  { answer: "Ruby", emoji: "💎" }
+        }
+      },
+      no: {
+        q: "Is it a statically typed / compiled language?",
+        yes: {
+          q: "Does it primarily target systems programming (OS, drivers)?",
+          yes: {
+            q: "Is it a modern language (released after 2000)?",
+            yes: { answer: "Rust",   emoji: "🦀" },
+            no:  { answer: "C",      emoji: "⚙️"  }
+          },
+          no: {
+            q: "Does it run on the Java Virtual Machine (JVM)?",
+            yes: {
+              q: "Is it a functional-first language?",
+              yes: { answer: "Kotlin", emoji: "🎯" },
+              no:  { answer: "Java",   emoji: "☕" }
+            },
+            no: { answer: "C++", emoji: "⚡" }
+          }
+        },
+        no: {
+          q: "Is it heavily used in data science and machine learning?",
+          yes: { answer: "Python", emoji: "🐍" },
+          no: {
+            q: "Is it developed by Apple and used for iOS/macOS apps?",
+            yes: { answer: "Swift", emoji: "🍎" },
+            no:  { answer: "Lua",   emoji: "🌙" }
+          }
+        }
+      }
+    }
+  },
+
+  // ── FAMOUS SCIENTISTS ───────────────────────────────────────────
+  scientists: {
+    name: "Famous Scientists",
+    emoji: "🔬",
+    tree: {
+      q: "Was this scientist primarily a physicist?",
+      yes: {
+        q: "Is this scientist most famous for the theory of relativity?",
+        yes: { answer: "Albert Einstein",  emoji: "🧠" },
+        no: {
+          q: "Did this scientist discover the laws of motion and gravity?",
+          yes: { answer: "Isaac Newton",   emoji: "🍎" },
+          no: {
+            q: "Is this scientist known for quantum mechanics (uncertainty principle)?",
+            yes: { answer: "Werner Heisenberg", emoji: "⚛️" },
+            no:  { answer: "Nikola Tesla",       emoji: "⚡" }
+          }
+        }
+      },
+      no: {
+        q: "Was this scientist primarily a biologist or naturalist?",
+        yes: {
+          q: "Is this scientist famous for the theory of evolution?",
+          yes: { answer: "Charles Darwin",  emoji: "🦕" },
+          no:  { answer: "Gregor Mendel",   emoji: "🌱" }
+        },
+        no: {
+          q: "Was this scientist primarily a chemist?",
+          yes: {
+            q: "Did this scientist win two Nobel Prizes?",
+            yes: { answer: "Marie Curie",      emoji: "☢️" },
+            no:  { answer: "Dmitri Mendeleev", emoji: "🧪" }
+          },
+          no: {
+            q: "Is this person a mathematician or computer scientist?",
+            yes: { answer: "Alan Turing",   emoji: "💻" },
+            no:  { answer: "Galileo Galilei", emoji: "🔭" }
+          }
+        }
+      }
+    }
+  },
+
+  // ── TECH GADGETS ────────────────────────────────────────────────
+  gadgets: {
+    name: "Tech Gadgets",
+    emoji: "📱",
+    tree: {
+      q: "Is it primarily a handheld / portable device?",
+      yes: {
+        q: "Is it a communication device (mainly for calls/messages)?",
+        yes: {
+          q: "Is it primarily made by Apple?",
+          yes: { answer: "iPhone",          emoji: "📱" },
+          no:  { answer: "Android Phone",   emoji: "🤖" }
+        },
+        no: {
+          q: "Is it a dedicated gaming device?",
+          yes: { answer: "Nintendo Switch", emoji: "🎮" },
+          no: {
+            q: "Is it a device you primarily read on?",
+            yes: { answer: "Kindle",  emoji: "📖" },
+            no:  { answer: "iPad",    emoji: "📲" }
+          }
+        }
+      },
+      no: {
+        q: "Is it a device you wear on your body?",
+        yes: {
+          q: "Do you wear it on your wrist?",
+          yes: { answer: "Apple Watch",       emoji: "⌚" },
+          no:  { answer: "VR Headset",        emoji: "🥽" }
+        },
+        no: {
+          q: "Is it primarily used for entertainment at home (TV/music)?",
+          yes: {
+            q: "Is it a gaming console (connected to a TV)?",
+            yes: { answer: "PlayStation 5",   emoji: "🎮" },
+            no:  { answer: "Smart Speaker",   emoji: "🔊" }
+          },
+          no: {
+            q: "Is it primarily an input device for computers?",
+            yes: { answer: "Mechanical Keyboard", emoji: "⌨️" },
+            no:  { answer: "Laptop",              emoji: "💻" }
+          }
+        }
+      }
+    }
+  }
+};
+
+/* ══════════════════════════════════════════════════════════════════
+   ██  GAME STATE  —  Runtime variables
+══════════════════════════════════════════════════════════════════ */
+const state = {
+  selectedCat:   "pl",      // active category key
+  currentNode:   null,      // pointer into the decision tree
+  parentNode:    null,      // parent of currentNode (for learning)
+  parentBranch:  null,      // "yes" or "no" from parent
+  questionCount: 0,         // questions asked this round
+  roundsPlayed:  0,
+  roundsCorrect: 0
+};
+
+/* ══════════════════════════════════════════════════════════════════
+   ██  UTILITY FUNCTIONS
+══════════════════════════════════════════════════════════════════ */
+
+/** Count all LEAF nodes in a tree (= items known) */
+function countLeaves(node) {
+  if (!node) return 0;
+  if (node.answer) return 1;
+  return countLeaves(node.yes) + countLeaves(node.no);
+}
+
+/** Get max depth of tree */
+function treeDepth(node) {
+  if (!node || node.answer) return 0;
+  return 1 + Math.max(treeDepth(node.yes), treeDepth(node.no));
+}
+
+/** Show a brief toast notification */
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2800);
+}
+
+/** Switch between screens */
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const target = document.getElementById('screen-' + id);
+  // re-trigger animation
+  target.style.animation = 'none';
+  target.offsetHeight; // reflow
+  target.style.animation = '';
+  target.classList.add('active');
+}
+
+/** Update the live stats row on the question screen */
+function updateStats() {
+  const kb = KNOWLEDGE_BASES[state.selectedCat];
+  document.getElementById('statQ').textContent     = state.questionCount;
+  document.getElementById('statItems').textContent = countLeaves(kb.tree);
+  document.getElementById('statDepth').textContent = treeDepth(kb.tree);
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   ██  INFERENCE ENGINE  —  Core traversal logic
+   ══════════════════════════════════════════════════════════════════
+
+   The engine walks the Binary Decision Tree:
+     1. Start at ROOT NODE (kb.tree)
+     2. Display the question at the current node
+     3. On user answer, move to node.yes or node.no
+     4. Repeat until a LEAF NODE (node.answer exists) is reached
+     5. Present the answer → confirm or enter Learning Mode
+══════════════════════════════════════════════════════════════════ */
+
+function startGame() {
+  const kb = KNOWLEDGE_BASES[state.selectedCat];
+
+  // Reset traversal pointers — start at ROOT NODE
+  state.currentNode  = kb.tree;
+  state.parentNode   = null;
+  state.parentBranch = null;
+  state.questionCount = 0;
+
+  showScreen('question');
+  renderCurrentNode();
+  updateStats();
+}
+
+/** Render whatever node we're currently at */
+function renderCurrentNode() {
+  const node = state.currentNode;
+
+  // If it's a LEAF, show the result immediately
+  if (node.answer) {
+    showResult(node);
+    return;
+  }
+
+  // It's a BRANCH — show the question with a brief "thinking" delay
+  const textEl    = document.getElementById('questionText');
+  const thinkEl   = document.getElementById('thinkingAnim');
+  const counterEl = document.getElementById('questionCounter');
+
+  textEl.style.display  = 'none';
+  thinkEl.style.display = 'flex';
+
+  setTimeout(() => {
+    thinkEl.style.display = 'none';
+    textEl.style.display  = 'block';
+    textEl.textContent    = node.q;
+    state.questionCount++;
+    counterEl.textContent = `Question #${state.questionCount}`;
+    updateStats();
+
+    // Animate progress bar (estimate: max ~8 questions deep)
+    const pct = Math.min(90, (state.questionCount / 8) * 90);
+    document.getElementById('progressFill').style.width  = pct + '%';
+    document.getElementById('progressLabel').textContent = `Q ${state.questionCount}`;
+  }, 600);
+}
+
+/**
+ * ANSWER HANDLER — called when user clicks Yes / No / Not Sure
+ * This is the core step of the inference engine traversal.
+ */
+function handleAnswer(answer) {
+  const node = state.currentNode;
+  if (!node || node.answer) return; // safety guard
+
+  // Record parent reference for Learning Mode (needed if we're wrong)
+  state.parentNode   = node;
+  state.parentBranch = (answer === 'yes' || answer === 'unsure') ? 'yes' : 'no';
+
+  // Move to next node in the decision tree
+  state.currentNode  = state.parentBranch === 'yes' ? node.yes : node.no;
+
+  renderCurrentNode();
+}
+
+/** Display the result / guess screen */
+function showResult(leafNode) {
+  document.getElementById('progressFill').style.width = '100%';
+
+  document.getElementById('resultGuess').textContent = leafNode.answer;
+  document.getElementById('resultIcon').textContent  = leafNode.emoji || '🤖';
+
+  // Simulated confidence based on questions asked (fewer = more confident)
+  const conf = Math.max(55, 95 - (state.questionCount * 2));
+  document.getElementById('confFill').style.width = conf + '%';
+  document.getElementById('confPct').textContent  = conf + '%';
+
+  showScreen('result');
+  state.roundsPlayed++;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   ██  LEARNING MODE  —  Dynamic Tree Expansion
+   ══════════════════════════════════════════════════════════════════
+
+   When the AI is WRONG, the user teaches it:
+     1. User provides the correct item name
+     2. User provides a distinguishing yes/no question
+     3. We transform the wrong LEAF node into a BRANCH node:
+        - The new question becomes the branch question
+        - "yes" branch → new item (what user was thinking)
+        - "no"  branch → old guess (what AI wrongly guessed)
+     4. The parent node's pointer is updated to the new branch
+
+   This is called "Knowledge Base Expansion" — the tree grows!
+══════════════════════════════════════════════════════════════════ */
+
+function openLearnScreen() {
+  const wrongLeaf = state.currentNode; // the leaf the AI settled on
+  document.getElementById('wrongGuessName').textContent  = wrongLeaf.answer;
+  document.getElementById('wrongGuessName2').textContent = wrongLeaf.answer;
+  document.getElementById('learnItem').value     = '';
+  document.getElementById('learnQuestion').value = '';
+  showScreen('learn');
+}
+
+function saveNewKnowledge() {
+  const newItem     = document.getElementById('learnItem').value.trim();
+  const newQuestion = document.getElementById('learnQuestion').value.trim();
+
+  if (!newItem)     { toast('⚠️ Please enter what you were thinking of.'); return; }
+  if (!newQuestion) { toast('⚠️ Please enter a distinguishing question.');  return; }
+
+  // The leaf node the AI was wrong about
+  const oldLeaf = state.currentNode;
+
+  /*
+   * TREE EXPANSION:
+   * Before: parent → [oldLeaf]
+   * After:  parent → [newBranch] → yes: [newLeaf], no: [oldLeaf]
+   *
+   * We MUTATE the oldLeaf object in place so all existing parent
+   * references automatically point to the new branch structure.
+   */
+  const newLeaf = { answer: newItem, emoji: '✨' };
+
+  // Save old leaf data before we overwrite
+  const oldAnswer = oldLeaf.answer;
+  const oldEmoji  = oldLeaf.emoji;
+
+  // Convert the leaf into a branch (in-place mutation)
+  oldLeaf.q      = newQuestion.endsWith('?') ? newQuestion : newQuestion + '?';
+  oldLeaf.yes    = newLeaf;
+  oldLeaf.no     = { answer: oldAnswer, emoji: oldEmoji };
+  delete oldLeaf.answer;
+  delete oldLeaf.emoji;
+
+  toast(`✅ Learned "${newItem}"! Tree has ${countLeaves(KNOWLEDGE_BASES[state.selectedCat].tree)} items now.`);
+  showScreen('win'); // show a neutral "try again" screen after learning
+  document.getElementById('winQ').textContent     = state.questionCount;
+  document.getElementById('winItems').textContent = countLeaves(KNOWLEDGE_BASES[state.selectedCat].tree);
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   ██  EVENT WIRING  —  Connect UI to Engine
+══════════════════════════════════════════════════════════════════ */
+
+// Category selection
+document.getElementById('categoryGrid').addEventListener('click', e => {
+  const pill = e.target.closest('.category-pill');
+  if (!pill) return;
+  document.querySelectorAll('.category-pill').forEach(p => p.classList.remove('selected'));
+  pill.classList.add('selected');
+  state.selectedCat = pill.dataset.cat;
+});
+
+// Start button
+document.getElementById('btnStart').addEventListener('click', startGame);
+
+// Answer buttons — core inference step
+document.getElementById('btnYes').addEventListener('click',    () => handleAnswer('yes'));
+document.getElementById('btnNo').addEventListener('click',     () => handleAnswer('no'));
+document.getElementById('btnUnsure').addEventListener('click', () => handleAnswer('unsure'));
+
+// Result screen
+document.getElementById('btnCorrect').addEventListener('click', () => {
+  state.roundsCorrect++;
+  document.getElementById('winQ').textContent     = state.questionCount;
+  document.getElementById('winItems').textContent = countLeaves(KNOWLEDGE_BASES[state.selectedCat].tree);
+  showScreen('win');
+});
+document.getElementById('btnWrong').addEventListener('click', openLearnScreen);
+
+// Learn screen
+document.getElementById('btnLearnSave').addEventListener('click', saveNewKnowledge);
+document.getElementById('btnLearnSkip').addEventListener('click', () => showScreen('welcome'));
+
+// Restart buttons
+document.getElementById('btnRestartQ').addEventListener('click', () => showScreen('welcome'));
+document.getElementById('btnRestartR').addEventListener('click', () => showScreen('welcome'));
+document.getElementById('btnPlayAgain').addEventListener('click', startGame);
+
+// Enter key support in learn inputs
+['learnItem','learnQuestion'].forEach(id => {
+  document.getElementById(id).addEventListener('keydown', e => {
+    if (e.key === 'Enter') saveNewKnowledge();
+  });
+});
+
+/* ══════════════════════════════════════════════════════════════════
+   ██  INIT
+══════════════════════════════════════════════════════════════════ */
+console.log('%c🔮 ORACLE Expert System', 'color:#63d2ff;font-size:18px;font-weight:bold;');
+console.log('%cBinary Decision Tree loaded. Root node:', 'color:#6b7a8d;');
+console.log(KNOWLEDGE_BASES.pl.tree);
+console.log('%cItems in knowledge base (pl):', 'color:#6b7a8d;', countLeaves(KNOWLEDGE_BASES.pl.tree));
+</script>
+</body>
+</html>
